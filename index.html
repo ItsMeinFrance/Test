@@ -2,9 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171717">
-<title>Vocalis V2 — Coach vocal</title>
+<title>Vocalis V3</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f5f5f7;color:#171717}
 *{box-sizing:border-box}body{margin:0}.app{max-width:920px;margin:auto;padding:22px 16px 45px}
@@ -13,149 +13,128 @@ header{display:flex;justify-content:space-between;gap:18px;align-items:flex-star
 label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px}
 select,button{font:inherit;border:1px solid #ddd;border-radius:12px;background:#fff;padding:11px 13px}
 button{cursor:pointer;font-weight:700}.primary{background:#171717;color:#fff;border-color:#171717}
+button:disabled{opacity:.45;cursor:default}
 .card{background:#fff;border:1px solid #e4e4e8;border-radius:20px;padding:19px;margin:14px 0;box-shadow:0 7px 25px #00000009}
-.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.pill,.status{background:#eeeef1;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}
+.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.pill,.status{background:#eeeef1;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}
 .piano{height:140px;display:flex;overflow-x:auto;padding-bottom:5px}.key{min-width:58px;height:125px;background:#fff;border:1px solid #aaa;border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px}
 .key.black{min-width:38px;height:82px;background:#222;color:#fff;margin:0 -19px;z-index:2}.key.selected{background:#ddd}
-.buttons{display:flex;gap:9px;flex-wrap:wrap}
-.noteBig{text-align:center;margin:15px 0}.noteBig strong{display:block;font-size:36px}.noteBig span{color:#777}
-.track{height:12px;border-radius:99px;background:linear-gradient(90deg,#dbe9ff,#eee,#d8f2dc,#eee,#ffdede);position:relative;margin-top:20px}.dot{width:18px;height:18px;border-radius:50%;background:#171717;position:absolute;left:50%;top:-3px;transform:translateX(-50%);transition:left .08s}
-.scale{display:flex;justify-content:space-between;color:#777;font-size:12px;margin-top:7px}.results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}.result{background:#f7f7f8;padding:13px;border-radius:13px}.result small{display:block;color:#777}.result b{font-size:20px;display:block;margin-top:2px}
+.buttons{display:flex;gap:9px;flex-wrap:wrap}.noteBig{text-align:center;margin:15px 0}
+.noteBig strong{display:block;font-size:36px}.noteBig span{color:#777}
+.track{height:12px;border-radius:99px;background:linear-gradient(90deg,#dbe9ff,#eee,#d8f2dc,#eee,#ffdede);position:relative;margin-top:20px}
+.dot{width:18px;height:18px;border-radius:50%;background:#171717;position:absolute;left:50%;top:-3px;transform:translateX(-50%);transition:left .08s}
+.scale{display:flex;justify-content:space-between;color:#777;font-size:12px;margin-top:7px}
+.results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}
+.result{background:#f7f7f8;padding:13px;border-radius:13px}.result small{display:block;color:#777}.result b{font-size:20px;display:block;margin-top:2px}
 .info{background:#f3f6ff;border-radius:14px;padding:13px;margin-top:14px}.info p{font-size:13px;margin:5px 0 0}
 .warning{display:none;background:#fff4df;border:1px solid #f0d39c;color:#6c4a08;border-radius:14px;padding:13px;margin-top:12px;font-size:13px}.warning.show{display:block}
-.live{background:#e2f5e5;color:#176a2b}.ready{background:#eef4ff;color:#254d9b}
-canvas{width:100%;height:245px;background:#101014;border-radius:13px;display:block}.hint,footer{font-size:12px;color:#888}
-footer{text-align:center;margin-top:20px}@media(max-width:600px){header{flex-direction:column}h1{font-size:34px}.results{grid-template-columns:1fr 1fr}.key{min-width:52px}.key.black{min-width:34px;margin:0 -17px}}
+.live{background:#e2f5e5!important;color:#176a2b}.ready{background:#eef4ff!important;color:#254d9b}
+canvas{width:100%;height:220px;background:#101014;border-radius:13px;display:block}.hint,footer{font-size:12px;color:#888}
+footer{text-align:center;margin-top:20px}
+@media(max-width:600px){header{flex-direction:column}h1{font-size:34px}.results{grid-template-columns:1fr 1fr}.key{min-width:52px}.key.black{min-width:34px;margin:0 -17px}}
 </style>
 </head>
 <body>
 <main class="app">
 <header>
-<div><div class="eyebrow">VOCALIS · PROTOTYPE V2</div><h1>🎤 Vocalis</h1><p>Une note de vrai piano, puis ta voix.</p></div>
+<div><div class="eyebrow">VOCALIS · PROTOTYPE V3</div><h1>🎤 Vocalis</h1><p>Ta voix en temps réel : note, justesse et hauteur.</p></div>
 <label>Notation<select id="notation"><option value="fr">Do · Ré · Mi</option><option value="en">C · D · E</option></select></label>
 </header>
 
 <section class="card">
 <div class="title"><b>🎹 Note de référence</b><span id="targetLabel" class="pill">Do4</span></div>
 <div id="piano" class="piano"></div>
-<div class="buttons"><button id="play" class="primary">▶ Jouer 4 secondes</button><button id="mic">🎤 Activer le micro</button></div>
+<div class="buttons"><button id="play" class="primary">▶ Jouer 4 secondes</button><button id="mic">🎤 Activer le micro</button><button id="stop" disabled>⏹ Arrêter</button></div>
 <div id="micWarning" class="warning"></div>
 </section>
 
 <section class="card">
-<div class="title"><b>🎯 Écoute → chante</b><span id="status" class="status">Micro désactivé</span></div>
-<p>Écoute la note de piano, puis chante-la. La comparaison se fait avec la note cible.</p>
+<div class="title"><b>🎯 Analyse en direct</b><span id="status" class="status">Micro désactivé</span></div>
 <div class="noteBig"><strong id="detected">—</strong><span id="freq">—</span></div>
 <div class="track"><i id="dot" class="dot"></i></div>
 <div class="scale"><span>grave</span><span>juste</span><span>aigu</span></div>
 <div class="results">
 <div class="result"><small>Écart</small><b id="cents">—</b></div>
 <div class="result"><small>Justesse</small><b id="accuracy">—</b></div>
-<div class="result"><small>Confiance</small><b id="confidence">—</b></div>
+<div class="result"><small>Niveau micro</small><b id="levelText">—</b></div>
 </div>
-<div class="info"><b>ℹ️ Les cents</b><p><b>100 cents = 1 demi-ton.</b> À +6 cents, par exemple, tu es légèrement au-dessus de la note cible.</p></div>
+<div class="info"><b>ℹ️ Les cents</b><p id="explain">100 cents = 1 demi-ton. 0 cent signifie que tu es exactement sur la note cible.</p></div>
 </section>
 
 <section class="card">
-<div class="title"><b>📊 Visualisation</b></div>
-<canvas id="scope"></canvas><p class="hint">La voix reste traitée localement dans le navigateur.</p>
+<div class="title"><b>📈 Hauteur de la voix</b><span class="status ready">Pitch</span></div>
+<canvas id="pitchCanvas"></canvas>
+<p class="hint">Cette courbe représente la fréquence fondamentale détectée, pas seulement le volume sonore.</p>
 </section>
-<footer>Vocalis V2 · piano acoustique échantillonné · analyse vocale locale</footer>
+
+<section class="card">
+<div class="title"><b>🌊 Signal vocal</b><span id="levelBarText" class="status">Niveau : 0%</span></div>
+<canvas id="waveCanvas"></canvas>
+</section>
+
+<footer>Vocalis V3 · traitement vocal local dans le navigateur</footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
 <script>
 const FR=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 const EN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-let notation='fr', target=60, sampler=null, pianoReady=false, ctx=null, analyser=null, stream=null, running=false;
+let notation='fr',target=60,ctx=null,analyser=null,stream=null,source=null,running=false,raf=0,pitchHistory=[];
+const $=id=>document.getElementById(id),wave=$('waveCanvas'),pitch=$('pitchCanvas'),wg=wave.getContext('2d'),pg=pitch.getContext('2d');
 
-const $=id=>document.getElementById(id);
-const canvas=$('scope'), g=canvas.getContext('2d');
-function name(m){return(notation==='fr'?FR:EN)[m%12]+(Math.floor(m/12)-1)}
-function hz(m){return 440*Math.pow(2,(m-69)/12)}
-function resize(){canvas.width=canvas.clientWidth*devicePixelRatio;canvas.height=245*devicePixelRatio}
-window.addEventListener('resize',resize); resize();
-
-function midiToTone(m){const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];return names[m%12]+(Math.floor(m/12)-1)}
-function buildPiano(){
-  $('piano').innerHTML='';
-  for(let m=48;m<=72;m++){
-    const black=[1,3,6,8,10].includes(m%12), b=document.createElement('button');
-    b.className='key'+(m===target?' selected':'')+(black?' black':'');
-    b.textContent=name(m); b.onclick=()=>{target=m;$('targetLabel').textContent=name(m);buildPiano();playTarget()};
-    $('piano').appendChild(b);
-  }
-}
-async function loadPiano(){
-  try{
-    await Tone.start();
-    sampler=new Tone.Sampler({
-      urls:{C4:'C4.mp3','D#4':'Ds4.mp3','F#4':'Fs4.mp3',A4:'A4.mp3',C5:'C5.mp3','D#5':'Ds5.mp3','F#5':'Fs5.mp3',A5:'A5.mp3'},
-      release:1.8,
-      baseUrl:'https://tonejs.github.io/audio/salamander/'
-    }).toDestination();
-    await Tone.loaded(); pianoReady=true;
-  }catch(e){console.warn(e)}
-}
+function resize(){const d=devicePixelRatio||1;wave.width=wave.clientWidth*d;wave.height=220*d;pitch.width=pitch.clientWidth*d;pitch.height=220*d}
+addEventListener('resize',resize);resize();
+function name(m){const a=notation==='fr'?FR:EN;return a[(m%12+12)%12]+(Math.floor(m/12)-1)}
+function freqFromMidi(m){return 440*Math.pow(2,(m-69)/12)}
+function midiToPianoName(m){const a=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];return a[(m%12+12)%12]+(Math.floor(m/12)-1)}
+function buildPiano(){$('piano').innerHTML='';for(let m=48;m<=72;m++){const b=document.createElement('button');b.className='key'+([1,3,6,8,10].includes(m%12)?' black':'')+(m===target?' selected':'');b.textContent=name(m);b.onclick=()=>{target=m;$('targetLabel').textContent=name(m);buildPiano();playTarget()};$('piano').appendChild(b)}}
+buildPiano();
+$('notation').onchange=e=>{notation=e.target.value;buildPiano();$('targetLabel').textContent=name(target)}
 async function playTarget(){
-  await Tone.start();
-  if(!pianoReady) await loadPiano();
-  if(sampler) sampler.triggerAttackRelease(midiToTone(target),4);
+ctx=ctx&&ctx.state!=='closed'?ctx:new (AudioContext||webkitAudioContext)();await ctx.resume();
+const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=freqFromMidi(target);
+g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.linearRampToValueAtTime(.17,ctx.currentTime+.05);g.gain.setValueAtTime(.17,ctx.currentTime+3.65);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+4);
+o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+4.05)
 }
 $('play').onclick=playTarget;
-$('notation').onchange=e=>{notation=e.target.value;buildPiano();$('targetLabel').textContent=name(target)};
-buildPiano();
-loadPiano();
-
-function micMessage(){
-  if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia){
-    $('micWarning').classList.add('show');
-    $('micWarning').innerHTML='<b>🔒 Microphone bloqué par le navigateur.</b><br>Pour utiliser le micro, Vocalis doit être ouvert depuis <b>https://</b> ou <b>localhost</b>. Un fichier HTML ouvert directement depuis le gestionnaire de fichiers ne suffit généralement pas.';
-    return false;
-  }
-  return true;
+function rms(buf){let s=0;for(const x of buf)s+=x*x;return Math.sqrt(s/buf.length)}
+function detectPitch(buf,sr){
+const r=rms(buf);if(r<.008)return null;
+const minLag=Math.floor(sr/1000),maxLag=Math.min(Math.floor(sr/70),buf.length-2);
+let bestLag=-1,best=Infinity;const scores=[];
+for(let lag=minLag;lag<=maxLag;lag++){let diff=0,norm=0;for(let i=0;i<buf.length-lag;i++){const d=buf[i]-buf[i+lag];diff+=d*d;norm+=buf[i]*buf[i]+buf[i+lag]*buf[i+lag]}const score=norm?diff/norm:1;scores.push(score);if(score<best){best=score;bestLag=lag}}
+if(bestLag<0||best>.48)return null;
+let lag=bestLag,idx=bestLag-minLag;if(idx>0&&idx<scores.length-1){const a=scores[idx-1],b=scores[idx],c=scores[idx+1],den=a-2*b+c;if(Math.abs(den)>1e-8)lag=bestLag+.5*(a-c)/den}
+const f=sr/lag;if(f<70||f>1000)return null;return{f,confidence:Math.max(0,Math.min(100,(.48-best)/.30*100)),r}
 }
+function drawWave(buf){
+wg.clearRect(0,0,wave.width,wave.height);wg.strokeStyle='#555';wg.lineWidth=1;wg.beginPath();
+for(let i=1;i<6;i++){const y=i*wave.height/6;wg.moveTo(0,y);wg.lineTo(wave.width,y)}wg.stroke();
+wg.strokeStyle='#fff';wg.lineWidth=1.2;wg.beginPath();
+for(let i=0;i<buf.length;i++){const x=i/(buf.length-1)*wave.width,y=wave.height/2-buf[i]*wave.height*2.4;i?wg.lineTo(x,y):wg.moveTo(x,y)}wg.stroke()
+}
+function drawPitch(){
+pg.clearRect(0,0,pitch.width,pitch.height);if(pitchHistory.length<2)return;
+const vals=pitchHistory.slice(-260),lo=70,hi=1000;pg.strokeStyle='#fff';pg.lineWidth=2;pg.beginPath();
+vals.forEach((f,i)=>{const x=i/(vals.length-1)*pitch.width,y=pitch.height-(Math.log(f/lo)/Math.log(hi/lo))*pitch.height;i?pg.lineTo(x,y):pg.moveTo(x,y)});pg.stroke()
+}
+function showQuality(c){const a=Math.abs(c);$('accuracy').textContent=a<=10?'🟢 Excellente':a<=25?'🟢 Très bonne':a<=40?'🟡 À améliorer':a<=50?'🟠 Écart audible':'🔴 Éloignée';$('explain').textContent=(c>=0?'+':'')+c.toFixed(0)+' cents — '+(c>5?'légèrement aigu':c<-5?'légèrement grave':'très proche de la note cible')+'. 100 cents = 1 demi-ton.'}
 async function startMic(){
-  if(running){stopMic();return}
-  if(!micMessage()) return;
-  try{
-    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume();
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}});
-    const src=ctx.createMediaStreamSource(stream); analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.12; src.connect(analyser);
-    running=true;$('mic').textContent='⏹ Arrêter le micro';$('status').textContent='Micro actif';$('status').className='status live';$('micWarning').classList.remove('show');loop();
-  }catch(e){
-    $('micWarning').classList.add('show');$('micWarning').innerHTML='<b>🎤 Accès refusé.</b><br>Autorise le microphone dans les réglages du navigateur, puis réessaie.';
-  }
+if(running)return;
+if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){$('micWarning').classList.add('show');$('micWarning').innerHTML='<b>🔒 Le microphone nécessite HTTPS.</b><br>Ouvre Vocalis depuis ton adresse GitHub Pages, pas comme fichier local.';return}
+try{
+stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ctx=new (AudioContext||webkitAudioContext)();await ctx.resume();source=ctx.createMediaStreamSource(stream);analyser=ctx.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=.08;source.connect(analyser);
+running=true;$('mic').disabled=true;$('stop').disabled=false;$('status').textContent='🎤 Micro actif';$('status').className='status live';$('micWarning').classList.remove('show');loop()
+}catch(e){$('micWarning').classList.add('show');$('micWarning').innerHTML='<b>🎤 Accès au micro refusé.</b><br>Autorise le microphone pour ce site dans Chrome, puis réessaie.'}
 }
-function stopMic(){running=false;stream?.getTracks().forEach(t=>t.stop());$('mic').textContent='🎤 Activer le micro';$('status').textContent='Micro désactivé';$('status').className='status'}
-$('mic').onclick=startMic;
-
-function pitch(a,sr){
-  let rms=Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length); if(rms<.012)return null;
-  let best=0,bc=0;
-  for(let lag=24;lag<a.length/2;lag++){
-    let corr=0;for(let i=0;i<a.length-lag;i++)corr+=a[i]*a[i+lag];corr/=a.length-lag;
-    if(corr>bc){bc=corr;best=lag}
-  }
-  if(!best||bc<.18)return null;
-  return {freq:sr/best,confidence:Math.min(100,Math.max(0,(bc-.18)/.55*100))};
-}
+function stopMic(){running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx&&ctx.state!=='closed')ctx.close();stream=null;source=null;analyser=null;ctx=null;$('mic').disabled=false;$('stop').disabled=true;$('status').textContent='Micro désactivé';$('status').className='status';$('levelText').textContent='—';$('levelBarText').textContent='Niveau : 0%'}
+$('mic').onclick=startMic;$('stop').onclick=stopMic;
 function loop(){
- if(!running)return;
- const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);const r=pitch(a,ctx.sampleRate);draw(a,r);
- if(r){
-   const midi=69+12*Math.log2(r.freq/440), n=Math.round(midi), diff=1200*Math.log2(r.freq/hz(target)), abs=Math.abs(diff);
-   $('detected').textContent=name(n);$('freq').textContent=r.freq.toFixed(1)+' Hz';$('cents').textContent=(diff>=0?'+':'')+diff.toFixed(0)+' cents';
-   $('accuracy').textContent=abs<=10?'🟢 Excellente':abs<=25?'🟢 Très bonne':abs<=40?'🟡 À améliorer':'🔴 Éloignée';
-   $('confidence').textContent=Math.round(r.confidence)+'%';$('dot').style.left=Math.max(3,Math.min(97,50+diff))+'%';
- }
- requestAnimationFrame(loop);
-}
-function draw(a,r){
- let w=canvas.width,h=canvas.height;g.clearRect(0,0,w,h);g.strokeStyle='#333';
- for(let i=1;i<7;i++){g.beginPath();g.moveTo(0,i*h/7);g.lineTo(w,i*h/7);g.stroke()}
- g.strokeStyle='#aaa';g.beginPath();a.forEach((v,i)=>{let x=i/(a.length-1)*w,y=h/2-v*h*3;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
- if(r){g.fillStyle='#fff';g.font=14*devicePixelRatio+'px system-ui';g.fillText(name(Math.round(69+12*Math.log2(r.freq/440)))+' · '+r.freq.toFixed(1)+' Hz',12*devicePixelRatio,24*devicePixelRatio)}
+if(!running)return;const buf=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(buf);const r=rms(buf),level=Math.min(100,r*900);
+$('levelText').textContent=Math.round(level)+'%';$('levelBarText').textContent='Niveau : '+Math.round(level)+'%';drawWave(buf);
+const result=detectPitch(buf,ctx.sampleRate);
+if(result){const mf=69+12*Math.log2(result.f/440),n=Math.round(mf),cents=(mf-n)*100;$('detected').textContent=name(n);$('freq').textContent=result.f.toFixed(1)+' Hz · confiance '+Math.round(result.confidence)+'%';$('cents').textContent=(cents>=0?'+':'')+cents.toFixed(0)+' ¢';showQuality(cents);const targetCents=1200*Math.log2(result.f/freqFromMidi(target));$('dot').style.left=Math.max(3,Math.min(97,50+targetCents))+'%';pitchHistory.push(result.f);if(pitchHistory.length>260)pitchHistory.shift();drawPitch()}
+raf=requestAnimationFrame(loop)
 }
 </script>
 </body>
